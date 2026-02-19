@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Someone Who...</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        /* --- DESIGN BRIEF VARIABLES --- */
+        :root {
+            --primary-300: #F9C97A; 
+            --primary-500: #F4A329; 
+            --primary-700: #B45309;
+            --secondary-300: #7EDAD6; 
+            --secondary-500: #2BB6B4; 
+            --secondary-700: #0F766E;
+            --accent-300: #F49DB8; 
+            --accent-500: #E8467B; 
+            --accent-700: #A61E4D;
+            --bg: #FFF7F2; 
+            --surface: #FFFFFF; 
+            --surface-alt: #F5F7FA; 
+            --border: #E6E9EF;
+            --text: #1F2937; 
+            --text-2: #4B5563; 
+            --text-muted: #6B7280; 
+            --text-inverse: #FFFFFF;
+            --success: #2F9E44;
+        }
+
+        /* --- GLOBAL RESET & TYPOGRAPHY --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 16px;
+        }
+
+        /* --- APP CONTAINER (Mobile First) --- */
+        #app-container {
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+        }
+
+        /* --- UTILITY CLASSES --- */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1 { font-size: 32px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+        h2 { font-size: 24px; font-weight: 700; color: var(--text); margin-bottom: 16px; }
+        p { font-size: 16px; color: var(--text-2); margin-bottom: 24px; }
+        .hint-text { font-size: 14px; color: var(--secondary-700); font-weight: 600; }
+
+        /* --- BUTTONS --- */
+        .btn {
+            background-color: var(--primary-500);
+            color: var(--text-inverse);
+            border: none;
+            padding: 16px 32px;
+            font-size: 18px;
+            font-weight: 700;
+            border-radius: 9999px; /* Pill shape */
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(244, 163, 41, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-700);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px -1px rgba(244, 163, 41, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* --- SCREENS --- */
+        .screen {
+            background-color: var(--surface);
+            border-radius: 16px;
+            padding: 32px 24px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+        }
+
+        #welcome-screen {
+            margin-top: 10vh;
+            text-align: center;
+            border-top: 8px solid var(--primary-500);
+        }
+
+        /* --- PROGRESS BAR --- */
+        .progress-container {
+            background-color: var(--surface-alt);
+            border-radius: 9999px;
+            height: 12px;
+            width: 100%;
+            margin-bottom: 24px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--secondary-500);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 9999px;
+        }
+
+        /* --- GAME CARDS (The Items) --- */
+        .item-card {
+            background-color: var(--surface-alt);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-card.completed {
+            background-color: #E8F5E9; /* Soft green */
+            border-color: var(--success);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .item-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* --- INPUTS & CHECKBOXES --- */
+        .input-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .name-input {
+            flex-grow: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .name-input:focus {
+            border-color: var(--secondary-500);
+        }
+
+        .checkbox-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            background-color: var(--surface);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            color: var(--border);
+        }
+
+        .item-card.completed .checkbox-btn {
+            background-color: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        /* --- SUCCESS SCREEN --- */
+        #success-screen {
+            text-align: center;
+            border-top: 8px solid var(--success);
+            margin-top: 10vh;
+        }
+
+        .icon-large {
+            width: 80px;
+            height: 80px;
+            color: var(--success);
+            margin: 0 auto 16px auto;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        
+        <div id="welcome-screen" class="screen fade-in">
+            <i data-lucide="users" style="width: 64px; height: 64px; color: var(--primary-500); margin-bottom: 16px;"></i>
+            <h1>Find Someone Who...</h1>
+            <p>Talk to your classmates and find people who have the same favourite things as you!</p>
+            <button class="btn" onclick="startGame()">
+                <i data-lucide="sparkles"></i> Generate My Card
+            </button>
+        </div>
+
+        <div id="game-screen" class="screen hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h2 style="margin: 0;">Your Mission</h2>
+                <span id="progress-text" style="font-weight: 700; color: var(--secondary-700);">0 / 10</span>
+            </div>
+            
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
+            <p style="font-size: 14px; margin-bottom: 16px;">Ask your classmates questions. If their answer is the same as yours, write their name down and check the box!</p>
+
+            <div id="cards-container"></div>
+        </div>
+
+        <div id="success-screen" class="screen hidden">
+            <i data-lucide="award" class="icon-large"></i>
+            <h1>Awesome Job!</h1>
+            <p>You found classmates for all 10 categories. Excellent speaking practice!</p>
+            <button class="btn" onclick="location.reload()">
+                <i data-lucide="rotate-ccw"></i> Play Again
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // --- EDUCATIONAL DATA (The 30 Categories combined from Student A & B) ---
+        const allCategories = [
+            "colour", "place in Hungary", "musical instrument", "number", "snack", 
+            "animal", "month", "sportsperson", "school subject", "drink", 
+            "city", "hobby", "season", "film", "part of the day", 
+            "food", "sport", "singer or band", "day of the week", "place at school", 
+            "holiday", "book", "weather", "transport", "game", 
+            "fruit", "actor or actress", "thing to do after school", "app", "time of the year"
+        ];
+
+        let foundCount = 0;
+        const totalToFind = 10;
+
+        // --- GAME LOGIC ---
+
+        function startGame() {
+            // Hide welcome, show game board
+            document.getElementById('welcome-screen').classList.add('hidden');
+            const gameScreen = document.getElementById('game-screen');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('fade-in');
+
+            generateCards();
+        }
+
+        function generateCards() {
+            const container = document.getElementById('cards-container');
+            container.innerHTML = ''; // Clear previous
+
+            // 1. Shuffle and pick 10 random categories
+            const shuffled = [...allCategories].sort(() => 0.5 - Math.random());
+            const selectedCategories = shuffled.slice(0, totalToFind);
+
+            // 2. Render the HTML for each card
+            selectedCategories.forEach((category, index) => {
+                const cardHTML = `
+                    <div class="item-card" id="card-${index}">
+                        <div class="item-header">
+                            <div>
+                                <div class="item-title">... favourite ${category}</div>
+                                <div class="hint-text">Ask: "What is your favourite ${category}?"</div>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" class="name-input" placeholder="Classmate's name..." oninput="handleInput(this, ${index})">
+                            <button class="checkbox-btn" id="btn-${index}" onclick="toggleFound(${index})">
+                                <i data-lucide="check"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHTML;
+            });
+
+            // Re-initialize icons for the newly injected HTML
+            lucide.createIcons();
+        }
+
+        // Optional: If they type a name, we can automatically gently highlight, 
+        // but let's keep the explicit checkbox tap as the "success" trigger for physical feedback.
+        function handleInput(inputElement, index) {
+            // Just UX: Ensure the text looks clean
+        }
+
+        function toggleFound(index) {
+            const card = document.getElementById(`card-${index}`);
+            const isCompleted = card.classList.contains('completed');
+
+            if (isCompleted) {
+                // Uncheck
+                card.classList.remove('completed');
+                foundCount--;
+            } else {
+                // Check
+                card.classList.add('completed');
+                foundCount++;
+            }
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            // Update UI text and bar
+            document.getElementById('progress-text').innerText = `${foundCount} / ${totalToFind}`;
+            const percentage = (foundCount / totalToFind) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+
+            // Check win condition
+            if (foundCount === totalToFind) {
+                setTimeout(showSuccess, 500); // slight delay for satisfaction
+            }
+        }
+
+        function showSuccess() {
+            document.getElementById('game-screen').classList.add('hidden');
+            const successScreen = document.getElementById('success-screen');
+            successScreen.classList.remove('hidden');
+            successScreen.classList.add('fade-in');
+        }
+    </script>
+</body>
+</html>
